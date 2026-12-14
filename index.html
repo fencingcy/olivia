@@ -53,7 +53,8 @@ svg{width:36px;height:36px;fill:#fff}
   <p class="label" id="hint">Нажмите зелёную кнопку и разрешите микрофон</p>
 </div>
 <script type="module">
-import Vapi from "https://cdn.jsdelivr.net/npm/@vapi-ai/web@3.1.1/+esm";
+import VapiMod from "https://cdn.jsdelivr.net/npm/@vapi-ai/web@3.1.1/+esm";
+const Vapi = VapiMod.default || VapiMod;
 const PUBLIC_KEY = "a0265fd6-544a-4100-b60e-dc15a5a37ea2";
 const ASSISTANT_ID = "bac269f9-b210-48e0-a6d7-d63884aa8833";
 const $ = id => document.getElementById(id);
@@ -77,11 +78,11 @@ $("answer").addEventListener("click", async () => {
       vapi.on("speech-start", () => body.classList.add("speaking"));
       vapi.on("speech-end", () => body.classList.remove("speaking"));
       vapi.on("call-end", () => reset("Звонок завершён. До связи!"));
-      vapi.on("error", e => { console.error(e); reset("Не удалось соединиться. Попробуйте ещё раз."); });
+      vapi.on("error", e => { console.error(e); const m = e && (e.errorMsg || e.error && (e.error.message || e.error.msg) || e.message); reset("Ошибка связи" + (m ? ": " + m : ". Попробуйте ещё раз.")); });
     }
     body.className = "talking"; setStatus("Соединяю…");
     await vapi.start(ASSISTANT_ID);
-  } catch (e) { console.error(e); reset("Не удалось соединиться. Проверьте доступ к микрофону."); }
+  } catch (e) { console.error(e); reset("Не удалось соединиться: " + (e && e.message || e)); }
 });
 $("hangup").addEventListener("click", () => vapi && vapi.stop());
 $("mute").addEventListener("click", () => {
